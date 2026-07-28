@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# pytest
+.pytest_cache/
+
+# mypy
+.mypy_cache/
+
+# Virtual environments
+.venv/
+venv/
+
+# Model cache (本地模型权重，体积大，不提交)
+models/
+
+# Docs (设计/计划文档，本地保留，不提交)
+docs/
+
+# Output
+output/
+*.wav
+*.srt
