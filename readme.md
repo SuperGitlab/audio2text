@@ -40,7 +40,19 @@ uv run python main.py /path/to/video.mp4
 
 字幕将输出到 `./output/video.srt`。
 
-### 4. 运行测试
+### 4. SRT 转 TXT（可选）
+
+```bash
+# 默认：输出到同目录同名 .txt（video.srt → video.txt）
+uv run python srt_to_txt.py .\output\video.srt
+
+# 指定输出路径
+uv run python srt_to_txt.py .\output\video.srt -o .\output\result.txt
+```
+
+转换规则：去掉序号、时间戳和空行，每条字幕拼成一行，只保留文字。
+
+### 5. 运行测试
 
 ```bash
 uv run pytest tests -v
