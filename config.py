@@ -57,5 +57,10 @@ WHISPER_DOWNLOAD_ROOT = Path("./models")
 AUDIO_SAMPLE_RATE = 16000
 AUDIO_CHANNELS = 1
 
+# === OCR 配置（画面烧录字幕）===
+OCR_SAMPLE_FPS = 1.0          # 抽帧频率（每秒取几帧）；越小越快，但时间轴越粗
+OCR_USE_CUDA = True           # 用 GPU 加速（需 onnxruntime-gpu + CUDA 库）
+OCR_MIN_TEXT_LEN = 2          # 过滤掉单个字符等噪声
+
 # === 输出配置 ===
 OUTPUT_DIR = Path("./output")

@@ -8,23 +8,36 @@ def test_process_video_orchestrates_flow(tmp_path: Path):
     video_path = tmp_path / "test.mp4"
     video_path.write_text("fake video")
 
-    expected_segments = [
-        {"start": 0.0, "end": 2.0, "text": "测试"},
-    ]
+    asr_segments = [{"start": 0.0, "end": 2.0, "text": "人声"}]
+    ocr_segments = [{"start": 0.0, "end": 2.0, "text": "画面"}]
 
     with patch("main.extract_audio") as mock_extract, \
-         patch("main.WhisperTranscriber") as MockTranscriber, \
+         patch("main.WhisperTranscriber") as MockASR, \
+         patch("main.OCRTranscriber") as MockOCR, \
          patch("main.write_srt") as mock_write:
 
-        mock_extract.return_value = tmp_path / "audio.wav"
-        mock_instance = MagicMock()
-        mock_instance.transcribe.return_value = expected_segments
-        MockTranscriber.return_value = mock_instance
-        mock_write.return_value = tmp_path / "test.srt"
+        mock_extract.return_value = tmp_path / "test.wav"
+
+        asr_inst = MagicMock()
+        asr_inst.transcribe.return_value = asr_segments
+        MockASR.return_value = asr_inst
+
+        ocr_inst = MagicMock()
+        ocr_inst.transcribe.return_value = ocr_segments
+        MockOCR.return_value = ocr_inst
 
         result = process_video(video_path, output_dir=tmp_path)
 
-        mock_extract.assert_called_once_with(video_path, tmp_path / "test.wav")
-        mock_instance.transcribe.assert_called_once_with(tmp_path / "test.wav")
-        mock_write.assert_called_once_with(expected_segments, tmp_path / "test.srt")
-        assert result == tmp_path / "test.srt"
+    # ASR 和 OCR 各被调用一次
+    asr_inst.transcribe.assert_called_once_with(tmp_path / "test.wav")
+    ocr_inst.transcribe.assert_called_once_with(video_path)
+
+    # write_srt 被调两次：人声字幕 + 画面字幕
+    assert mock_write.call_count == 2
+    written_paths = [call.args[1] for call in mock_write.call_args_list]
+    assert tmp_path / "test.srt" in written_paths
+    assert tmp_path / "test_ocr.srt" in written_paths
+
+    # 返回两个路径
+    assert result["asr_srt"] == tmp_path / "test.srt"
+    assert result["ocr_srt"] == tmp_path / "test_ocr.srt"
